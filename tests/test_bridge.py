@@ -14,6 +14,12 @@ class TestBridgeDryRun:
         bridge = FLStudioBridge.get()
         assert not bridge.connected
 
+    def test_dry_run_from_environment(self, monkeypatch):
+        monkeypatch.setenv("FL_MCP_DRY_RUN", "1")
+        bridge = FLStudioBridge.get()
+        assert bridge.dry_run and bridge.connected
+        assert bridge.send_raw(mmc_play())["dry_run"] is True
+
     def test_dry_run_connect(self, dry_bridge):
         assert dry_bridge.connected
         assert dry_bridge.dry_run

@@ -17,7 +17,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue?style=for-the-badge&logo=python" alt="Python Versions"/>
   <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-green?style=for-the-badge" alt="Platforms"/>
-  <img src="https://img.shields.io/badge/Tests-472%20Passing-success?style=for-the-badge&logo=pytest" alt="Tests"/>
+  <a href="https://github.com/404kidwiz/fl-studio-mcp/actions/workflows/test.yml"><img src="https://img.shields.io/badge/Tests-473-blue?style=for-the-badge&logo=pytest" alt="473 tests. View CI results"/></a>
   <img src="https://img.shields.io/badge/License-MIT-orange?style=for-the-badge" alt="License"/>
 </p>
 
@@ -400,14 +400,16 @@ uv run fl-studio clear-pattern
 
 ---
 
-## 🧪 Comprehensive Tests (100% Green)
+## 🧪 Running the tests
 
-The server is backed by a massive **472-test suite** covering MIDI packet serializations, music theory matrix mathematics, concurrent lock scheduling, mock OS AppleScript/VBScript string matches, and WebSocket network connection lifecycles:
+The suite covers MIDI messages, music theory, bridge connection states, CLI configuration and WebSocket communication. It simulates MIDI hardware and uses a local loopback port for WebSocket tests. You can run it without FL Studio installed.
 
 ```bash
-# Run the complete test suite (runs fully in-memory, no hardware required!)
-uv run pytest tests/ -v
+uv sync --locked --all-extras --dev
+uv run --no-sync pytest tests/ -v
 ```
+
+[View the latest Ubuntu and Windows results](https://github.com/404kidwiz/fl-studio-mcp/actions/workflows/test.yml) for Python 3.11, 3.12 and 3.13. On Ubuntu with Python 3.13, install `libasound2-dev` before running `uv sync` so the MIDI backend can build from source.
 
 ---
 

@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
@@ -16,26 +19,32 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
+          python-version: ${{ matrix.python-version }}
 
       - name: Set up Python ${{ matrix.python-version }}
         run: uv python install ${{ matrix.python-version }}
 
+      # The locked python-rtmidi 1.5.8 has no CPython 3.13 Linux wheel.
+      - name: Install ALSA headers for python-rtmidi
+        if: runner.os == 'Linux' && matrix.python-version == '3.13'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libasound2-dev
+
       - name: Install dependencies
-        run: uv sync --all-extras --dev
+        run: uv sync --locked --all-extras --dev
 
       - name: Lint check
-        run: uv run ruff check src/
+        run: uv run --no-sync ruff check src/
 
       - name: Run tests
-        env:
-          FL_MCP_DRY_RUN: "1"
-        run: uv run pytest tests/ -v --tb=short
+        run: uv run --no-sync pytest tests/ -v --tb=short
 
       - name: Check import
-        run: uv run python -c "import fl_studio_mcp; print('Import OK')"
+        run: uv run --no-sync python -c "import fl_studio_mcp; print('Import OK')"
