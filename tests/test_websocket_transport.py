@@ -13,18 +13,17 @@ def test_parse_ws_url():
 
 
 @pytest.mark.asyncio
-async def test_websocket_transport_communication():
+async def test_websocket_transport_communication(unused_tcp_port):
     bridge = FLStudioBridge.get()
 
-    # Connect using a specific local port
-    port_name = "ws://127.0.0.1:8799"
+    port_name = f"ws://127.0.0.1:{unused_tcp_port}"
     opened = bridge.connect(port_name)
     assert opened == port_name
     assert bridge.connected
     assert bridge.listening
 
     # Now, let's connect as a mock client to the WebSocket server
-    async with websockets.connect(port_name) as client:
+    async with websockets.connect(port_name, proxy=None) as client:
         # 1. Test sending from bridge to client
         # Let's send raw SysEx: F0 7F 7F 06 01 F7 (MIDI STOP)
         # Note: raw SysEx bytes must start with F0 and end with F7

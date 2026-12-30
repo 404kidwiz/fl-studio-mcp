@@ -1,20 +1,9 @@
 """Tests for the Click-based CLI."""
 
 import json
-from pathlib import Path
 from click.testing import CliRunner
-import pytest
 
 from fl_studio_mcp.cli import main, get_config_path
-
-
-@pytest.fixture
-def mock_home(tmp_path, monkeypatch):
-    """Isolate tests from the real user's ~/.fl_studio_mcp.json file."""
-    monkeypatch.setenv("HOME", str(tmp_path))
-    # Verify the path is now using the tmp_path
-    assert str(Path.expanduser(Path("~/.fl_studio_mcp.json"))).startswith(str(tmp_path))
-    return tmp_path
 
 
 def test_cli_help():

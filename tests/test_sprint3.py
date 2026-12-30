@@ -55,13 +55,6 @@ def _tool(tool_name: str):
     return {t.name: t for t in _mcp._tool_manager.list_tools()}[tool_name].fn
 
 
-@pytest.fixture
-def mock_home(tmp_path, monkeypatch):
-    """Isolate CLI tests from the real ~/.fl_studio_mcp.json file."""
-    monkeypatch.setenv("HOME", str(tmp_path))
-    return tmp_path
-
-
 # ---------------------------------------------------------------------------
 # 1. Protocol Tests
 # ---------------------------------------------------------------------------

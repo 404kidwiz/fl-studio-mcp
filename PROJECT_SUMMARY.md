@@ -2,9 +2,9 @@
 
 **Version:** 0.10.0  
 **Status:** Sprint 6 Song/Project Management complete — 26 new tools for markers, tempo, song info, export, mixer/channel/pattern queries, and pattern clipboard operations. 22 new CLI commands. 100 new tests. All placeholders replaced with real SysEx encoding. `validate_color()` and `cli_echo()` helpers added.  
-**Last updated:** 2026-06-12  
+**Last updated:** 2026-12-30\
 **Commits:** 19 (previous 18 + Sprint 6 Song/Project Management)  
-**Tests:** 472 passing, 0 failing  
+**Tests:** 473 across 29 files\
 **Total tools:** 166  
 **Total source lines:** ~13,500
 
@@ -108,7 +108,7 @@ FL STUDIO McP/
 ├── .github/
 
 │   └── workflows/
-│       └── test.yml              # CI: Python 3.11 + 3.12
+│       └── test.yml              # CI: Python 3.11, 3.12 and 3.13
 ├── pyproject.toml
 ├── README.md
 └── PROJECT_SUMMARY.md            # This file
@@ -370,33 +370,35 @@ A command-line tool `fl-studio` is available to control the bridge script direct
 
 ## Testing
 
-**472 tests across 11 files — zero hardware required.**
+**473 tests across 29 files.** The suite uses simulated MIDI ports and an isolated CLI config directory. WebSocket tests use a free loopback port.
+
+Selected coverage by file
 
 | File | Tests | Coverage area |
 |------|-------|---------------|
 | `test_models.py` | 27 | Note/ChordStep validation, protocol encode/decode |
-| `test_bridge.py` | 10 | Singleton lifecycle, dry-run, send, status |
-| `test_cli.py` | 6 | CLI commands end-to-end and saved config persistence |
-| `test_tools.py` | 22 | Original 7 tools end-to-end |
+| `test_bridge.py` | 11 | Singleton lifecycle, dry-run, send, status |
+| `test_cli.py` | 9 | CLI commands end-to-end and saved config persistence |
+| `test_tools.py` | 23 | Original 7 tools end-to-end |
 | `test_bidirectional.py` | 30 | 5 bidirectional tools + response encoders |
 | `test_mixing.py` | 26 | panic, mute, solo — protocol + tool |
 | `test_pattern_list.py` | 14 | fl_list_patterns + pattern protocol |
 | `test_v2_features.py` | 55 | Note name parsing, fl_disconnect, fl_set_channel_pan, queue overflow, asyncio lock |
-| `test_automation.py` | 8 | Native OS automation and GUI layout helpers |
+| `test_automation.py` | 12 | Native OS automation and GUI layout helpers |
 | `test_sprint3.py` | 23 | Sprint 3 tools (fl_get_notes, fl_get_context, fl_set_pattern_length, fl_rename_channel, fl_rename_pattern) |
 
 ```bash
-uv run pytest tests/ -v        # run all
-FL_MCP_DRY_RUN=1 uv run pytest # explicit dry-run flag
+uv sync --locked --all-extras --dev
+uv run --no-sync pytest tests/ -v
 ```
 
 ---
 
 ## CI/CD
 
-`.github/workflows/test.yml` — runs on push to `main`/`develop` and all PRs.  
-Matrix: Python 3.11 + 3.12.  
-Steps: `uv sync` → `ruff check` (lint) → `pytest tests/ -v` → `python -c "import fl_studio_mcp"` smoke test.
+[Tests](.github/workflows/test.yml) runs on pushes to `main` and `develop` and pull requests targeting `main`. Ubuntu and Windows each test Python 3.11, 3.12 and 3.13. Each job checks the locked dependencies, runs Ruff and pytest, and verifies the package import. Ubuntu on Python 3.13 needs ALSA development headers to build the pinned MIDI backend.
+
+Tests start with a disconnected bridge unless a test requests dry-run mode. The environment-variable test covers `FL_MCP_DRY_RUN=1` separately.
 
 ---
 
